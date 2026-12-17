@@ -4,13 +4,18 @@ import com.shubham.razorpay.common.enums.PaymentMethod;
 import com.shubham.razorpay.payment.config.PaymentProcessorConfig;
 import com.shubham.razorpay.payment.processor.dto.PaymentProcessorRequest;
 import com.shubham.razorpay.payment.processor.dto.PaymentProcessorResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;
 
 @Component
+@RequiredArgsConstructor
 public class PaymentProcessorRouter {
-    private Map<PaymentMethod, PaymentProcessor> paymentProcessor;
+
+    private final Map<PaymentMethod, PaymentProcessor> paymentProcessor;
+
+
     public PaymentProcessorResponse charge(PaymentProcessorRequest request){
         PaymentProcessor processor = paymentProcessor.get(request.method());
         if(processor == null ){

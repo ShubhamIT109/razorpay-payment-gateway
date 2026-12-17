@@ -39,6 +39,7 @@ public class PaymentTransitionLog extends BaseEntity {
     @Column(name = "to_status",length = 30)
     private PaymentStatus toStatus;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "actor", length = 100)
     private PaymentActor actor;
 

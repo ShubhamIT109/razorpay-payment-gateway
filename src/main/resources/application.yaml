@@ -8,7 +8,11 @@
       username: ${DB_USER:postgres}
       password: ${DB_PASS:}
       driver-class-name: org.postgresql.Driver
-
+    data:
+      redis:
+        host: ${REDIS_HOST:localhost}
+        port: ${REDIS_PORT:6379}
+        password: ${REDIS_PASSWORD:}
     jpa:
       hibernate:
         ddl-auto: update
@@ -16,3 +20,34 @@
       properties:
         hibernate:
           dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  vault:
+    master-key: ZQ/jmh34lNO2w6FKSgybMCmnDZ/fr9LFZOttYkfZ22s=
+
+  payment:
+    simulator:
+      poll-interval-ms: 5000
+      chaos-mode: NORMAL
+      methods:
+        CARD:
+          min-delay-seconds: 2
+          max-delay-seconds: 6
+          success-rate: 90
+        UPI:
+          min-delay-seconds: 1
+          max-delay-seconds: 3
+          success-rate: 95
+        NET_BANKING:
+          min-delay-seconds: 4
+          max-delay-seconds: 10
+          success-rate: 80
+
+  jwt:
+    secret-key: 1kAiTVqSFhSiDjEpp1Kg2m89biNBixTabQWSyMjCzKlMocN0uwjUfNOMVBQ5dRjz4w3d9h43ltVWlqsxo2fbhQ
+
+  app:
+    rate-limit:
+      method: fixed
+      use-case:
+        api-key:
+          requests-per-minute: 2

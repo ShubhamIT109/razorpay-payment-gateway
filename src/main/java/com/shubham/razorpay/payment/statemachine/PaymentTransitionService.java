@@ -19,7 +19,6 @@ public class PaymentTransitionService {
 
     public PaymentStatus apply(Payment payment, PaymentEvent event){
         PaymentStatus next = paymentStateMachine.transition(payment.getStatus(),event);
-        payment.setStatus(next);
 
         PaymentTransitionLog log = PaymentTransitionLog.builder()
                 .payment(payment)
@@ -29,6 +28,8 @@ public class PaymentTransitionService {
                 .actor(PaymentActor.SYSTEM)//TODO:fetch merchant context to identify actor
                 .occuredAt(LocalDateTime.now())
                 .build();
+
+        payment.setStatus(next);
 
         paymentTransitionLogRepository.save(log);
         return next;

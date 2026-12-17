@@ -2,6 +2,7 @@ package com.shubham.razorpay.merchant.service.impl;
 
 import com.shubham.razorpay.common.exception.ResourceNotFoundException;
 import com.shubham.razorpay.common.util.RandomizerUtil;
+import com.shubham.razorpay.merchant.cache.ApiKeyCache;
 import com.shubham.razorpay.merchant.dto.request.CreateApiKeyRequest;
 import com.shubham.razorpay.merchant.dto.response.ApiKeyResponse;
 import com.shubham.razorpay.merchant.dto.response.CreateApiKeyResponse;
@@ -14,6 +15,7 @@ import com.shubham.razorpay.merchant.service.ApiKeyService;
 import jakarta.annotation.Nullable;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +31,9 @@ public class ApiKeyServiceImpl implements ApiKeyService {
     private final MerchantRepository merchantRepository;
     private final ApiKeyRepository apiKeyRepository;
     private final ApiKeyMapper apiKeyMapper;
+    private final BCryptPasswordEncoder BCRYPT = new BCryptPasswordEncoder();
+    private final ApiKeyCache apiKeyCache;
+
     @Override
     @Transactional
     public CreateApiKeyResponse create(UUID merchantId, CreateApiKeyRequest request) {
@@ -40,7 +45,7 @@ public class ApiKeyServiceImpl implements ApiKeyService {
         ApiKey apiKey = ApiKey.builder()
                 .merchant(merchant)
                 .keyId(keyId)
-                .keySecretHash(rawSecret) //TODO:encode with BcryptPasswordEncoder
+                .keySecretHash(BCRYPT.encode(rawSecret))
                 .environment(request.environment())
                 .build();
 
@@ -72,7 +77,8 @@ public class ApiKeyServiceImpl implements ApiKeyService {
                 .orElseThrow(()->new ResourceNotFoundException("ApiKey",keyId));
 
         key.setEnabled(false);
-        apiKeyRepository.save(key);
+        apiKeyCache.evict(key.getKeyId());
+//        apiKeyRepository.save(key);
     }
 
 
@@ -87,10 +93,12 @@ public class ApiKeyServiceImpl implements ApiKeyService {
 
         String newRawSecret =  RandomizerUtil.randomBase64(40);
         apiKey.setPreviousKeySecretHash(apiKey.getKeySecretHash());
-        apiKey.setKeySecretHash(newRawSecret); //TODO: encode with BcryptPasswordEncoder
+        apiKey.setKeySecretHash(BCRYPT.encode(newRawSecret));
         apiKey.setRotatedAt(LocalDateTime.now());
         apiKey.setGracePeriodExpiredAt(LocalDateTime.now().plusHours(24));
         apiKey = apiKeyRepository.save(apiKey);
+
+        apiKeyCache.evict(apiKey.getKeyId());
 
         return new CreateApiKeyResponse(apiKey.getId(),apiKey.getKeyId(),newRawSecret,apiKey.getEnvironment());
 

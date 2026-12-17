@@ -1,12 +1,18 @@
 package com.shubham.razorpay.vault.entity;
 
 import jakarta.persistence.*;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
 @Table(name = "card_token")
+@Builder
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
 public class CardToken {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -20,5 +26,5 @@ public class CardToken {
     private UUID customerId;
     @Column(nullable = false)
     private UUID merchantId;
-    private LocalDateTime revokeAt;
+    private LocalDateTime revokedAt;
 }
